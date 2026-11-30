@@ -107,11 +107,17 @@ def edit_quickscan_page():
     if current_status not in status_options:
         current_status = "created"
     
-    status = st.selectbox(
-        "Status",
-        ["created", "completed"],
-        index=1 if str(project.get("status")).lower() == "completed" else 0
-    )
+    st.write("PROJECT STATUS:")
+    st.write(project.get("status"))
+    st.write(type(project.get("status")))
+    
+    # status = st.selectbox(
+    #     "Status",
+    #     ["created", "completed"],
+    #     index=1 if str(project.get("status")).lower() == "completed" else 0
+    # )
+    
+    status = project.get("status") or "created"
 
     
     st.divider()
