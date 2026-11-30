@@ -82,6 +82,134 @@ def edit_quickscan_page():
     st.divider()
 
     # ==============================================
+    # BASISGEGEVENS BEWERKEN
+    # ==============================================
+    
+    st.subheader("Projectgegevens")
+    
+    naam = st.text_input(
+        "Projectnaam",
+        value=project.get("naam", "")
+    )
+    
+    opmerking = st.text_area(
+        "Beschrijving",
+        value=project.get("opmerking", "")
+    )
+    
+    status = st.selectbox(
+        "Status",
+        [
+            "created",
+            "completed"
+        ],
+        index=(
+            ["created", "completed"].index(
+                project.get("status", "created")
+            )
+        )
+    )
+
+    st.subheader("Opdrachtgever")
+    
+    opdrachtgever_naam = st.text_input(
+        "Naam opdrachtgever",
+        value=project.get(
+            "opdrachtgever_naam",
+            ""
+        )
+    )
+    
+    opdrachtgever_tel = st.text_input(
+        "Telefoonnummer",
+        value=project.get(
+            "opdrachtgever_telefoon",
+            ""
+        )
+    )
+    
+    opdrachtgever_email = st.text_input(
+        "E-mail",
+        value=project.get(
+            "opdrachtgever_email",
+            ""
+        )
+    )
+
+    st.subheader("Veldbezoek")
+    
+    datum = st.text_input(
+        "Datum",
+        value=str(
+            project.get(
+                "datum",
+                ""
+            ) or ""
+        )
+    )
+    
+    veldwerker = st.text_input(
+        "Veldwerker",
+        value=project.get(
+            "veldwerker",
+            ""
+        )
+    )
+    
+    starttijd = st.text_input(
+        "Starttijd",
+        value=project.get(
+            "starttijd",
+            ""
+        )
+    )
+    
+    eindtijd = st.text_input(
+        "Eindtijd",
+        value=project.get(
+            "eindtijd",
+            ""
+        )
+    )
+    
+    temperatuur = st.number_input(
+        "Temperatuur",
+        value=float(
+            project.get(
+                "temperatuur",
+                0
+            ) or 0
+        )
+    )
+    
+    windsnelheid = st.text_input(
+        "Windsnelheid",
+        value=project.get(
+            "windsnelheid",
+            ""
+        )
+    )
+    
+    regen = st.text_input(
+        "Regen",
+        value=project.get(
+            "regen",
+            ""
+        )
+    )
+
+    st.subheader("Eindopmerking")
+    
+    eindopmerking = st.text_area(
+        "Eindopmerking",
+        value=project.get(
+            "eindopmerking",
+            ""
+        )
+    )
+
+
+    # ==============================================
     # PROJECT INFO
     # ==============================================
 
@@ -159,7 +287,7 @@ def edit_quickscan_page():
     # ==============================================
 
     if st.button(
-        "💾 Geometrie opslaan",
+        "💾 Alles opslaan",
         use_container_width=True,
         type="primary"
     ):
@@ -186,9 +314,34 @@ def edit_quickscan_page():
                     }
                 )
 
+            supabase.table(
+                "new_app_quickscan"
+            ).update(
+                {
+                    "naam": naam,
+                    "opmerking": opmerking,
+                    "opdrachtgever_naam": opdrachtgever_naam,
+                    "opdrachtgever_telefoon": opdrachtgever_tel,
+                    "opdrachtgever_email": opdrachtgever_email,
+                    "datum": datum,
+                    "veldwerker": veldwerker,
+                    "starttijd": starttijd,
+                    "eindtijd": eindtijd,
+                    "temperatuur": temperatuur,
+                    "windsnelheid": windsnelheid,
+                    "regen": regen,
+                    "status": status,
+                    "eindopmerking": eindopmerking
+                }
+            ).eq(
+                "id",
+                project_id
+            ).execute()
+
             st.success(
-                "✅ Geometrie opgeslagen."
+                "✅ Project bijgewerkt."
             )
+
 
         except Exception as e:
 
