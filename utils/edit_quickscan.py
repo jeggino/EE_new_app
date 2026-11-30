@@ -109,9 +109,10 @@ def edit_quickscan_page():
     
     status = st.selectbox(
         "Status",
-        status_options,
-        index=status_options.index(current_status)
+        ["created", "completed"],
+        index=1 if str(project.get("status")).lower() == "completed" else 0
     )
+
     
     st.divider()
     
