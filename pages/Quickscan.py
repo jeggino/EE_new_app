@@ -61,10 +61,10 @@ if check_password():
     # )
 
     menu_options = {
-        "➕ Nieuwe Quickscan": "new",
-        "🌳 Veldbezoek": "field",
-        "✏️ Quickscan Bewerken": "edit",
-        "👁️ Quickscan Bekijken": "view"
+        "➕ Nieuwe Quickscan": "Nieuwe Quickscan",
+        "🌳 Veldbezoek": "Veldbezoek",
+        "✏️ Quickscan Bewerken": "Quickscan Bewerken",
+        "👁️ Quickscan Bekijken": "Quickscan Bekijken"
     }
     
     selected = st.segmented_control(
