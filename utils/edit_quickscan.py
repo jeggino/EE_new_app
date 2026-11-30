@@ -133,11 +133,11 @@ def edit_quickscan_page():
 
         st.subheader("Veldgegevens")
 
-        datum = st.text_input(
+        from datetime import date
+        
+        datum = st.date_input(
             "Datum",
-            value=str(
-                project.get("datum") or ""
-            )
+            value=project.get("datum")
         )
 
         veldwerker = st.text_input(
@@ -145,14 +145,22 @@ def edit_quickscan_page():
             value=project.get("veldwerker") or ""
         )
 
-        starttijd = st.text_input(
+        from datetime import datetime
+        
+        starttijd = st.time_input(
             "Starttijd",
-            value=project.get("starttijd") or ""
+            value=datetime.strptime(
+                project["starttijd"],
+                "%H:%M:%S"
+            ).time()
         )
-
-        eindtijd = st.text_input(
+        
+        eindtijd = st.time_input(
             "Eindtijd",
-            value=project.get("eindtijd") or ""
+            value=datetime.strptime(
+                project["eindtijd"],
+                "%H:%M:%S"
+            ).time()
         )
 
         temperatuur = st.number_input(
@@ -168,9 +176,19 @@ def edit_quickscan_page():
             value=project.get("windsnelheid") or ""
         )
 
-        regen = st.text_input(
+        regen_opties = [
+            "Nee",
+            "Lichte regen",
+            "Matige regen",
+            "Zware regen"
+        ]
+        
+        regen = st.selectbox(
             "Regen",
-            value=project.get("regen") or ""
+            regen_opties,
+            index=regen_opties.index(
+                project.get("regen", "Nee")
+            )
         )
 
         st.divider()
@@ -183,42 +201,42 @@ def edit_quickscan_page():
             height=200
         )
 
-        # ================================================
-        # FOTO'S
-        # ================================================
-
-        st.divider()
-
-        st.subheader("Foto's")
-
-        try:
-
-            fotos = (
-                supabase
-                .table("new_app_quickscan_fotos")
-                .select("*")
-                .eq(
-                    "quickscan_id",
-                    project_id
-                )
-                .order(
-                    "aangemaakt_op"
-                )
-                .execute()
-            )
-
-            if not fotos.data:
-
-                st.info(
-                    "Geen foto's gevonden."
-                )
-
-            else:
-
-                for foto in fotos.data:
-
+    # ================================================
+    # FOTO'S
+    # ================================================
+    
+    st.divider()
+    st.subheader("Foto's")
+    
+    photo_updates = []
+    new_photos = []
+    
+    try:
+    
+        fotos = (
+            supabase
+            .table("new_app_quickscan_fotos")
+            .select("*")
+            .eq("quickscan_id", project_id)
+            .order("aangemaakt_op")
+            .execute()
+        )
+    
+        if not fotos.data:
+            st.info("Geen foto's gevonden.")
+    
+        else:
+    
+            for foto in fotos.data:
+    
+                st.markdown("---")
+    
+                col1, col2 = st.columns([2, 1])
+    
+                with col1:
+    
                     try:
-
+    
                         image_bytes = (
                             supabase.storage
                             .from_("new_app")
@@ -226,33 +244,90 @@ def edit_quickscan_page():
                                 foto["foto_pad"]
                             )
                         )
-
+    
                         st.image(
                             image_bytes,
                             use_container_width=True
                         )
-
-                        st.write(
-                            f"**Beschrijving:** {foto.get('beschrijving') or '-'}"
-                        )
-
-                        st.write(
-                            f"**Soortgroep:** {foto.get('soortgroep') or '-'}"
-                        )
-
-                        st.divider()
-
-                    except Exception as foto_error:
-
+    
+                    except Exception as e:
+    
                         st.warning(
-                            f"Foto kon niet worden geladen: {foto_error}"
+                            f"Foto laden mislukt: {e}"
                         )
-
-        except Exception as e:
-
-            st.warning(
-                f"Foto's konden niet worden opgehaald: {e}"
+    
+                with col2:
+    
+                    beschrijving = st.text_input(
+                        "Beschrijving",
+                        value=foto.get("beschrijving") or "",
+                        key=f"beschrijving_{foto['id']}"
+                    )
+    
+                    soortgroep = st.text_input(
+                        "Soortgroep",
+                        value=foto.get("soortgroep") or "",
+                        key=f"soortgroep_{foto['id']}"
+                    )
+    
+                    vervang_foto = st.file_uploader(
+                        "Vervang foto",
+                        type=["jpg", "jpeg", "png"],
+                        key=f"replace_{foto['id']}"
+                    )
+    
+                    verwijderen = st.checkbox(
+                        "Foto verwijderen",
+                        key=f"delete_{foto['id']}"
+                    )
+    
+                    photo_updates.append({
+                        "id": foto["id"],
+                        "foto_pad": foto["foto_pad"],
+                        "beschrijving": beschrijving,
+                        "soortgroep": soortgroep,
+                        "new_file": vervang_foto,
+                        "delete": verwijderen
+                    })
+    
+    except Exception as e:
+    
+        st.warning(
+            f"Foto's konden niet worden opgehaald: {e}"
+        )
+    
+    # ================================================
+    # NIEUWE FOTO'S
+    # ================================================
+    
+    st.markdown("---")
+    st.subheader("Nieuwe foto's toevoegen")
+    
+    uploaded_new_photos = st.file_uploader(
+        "Selecteer foto's",
+        type=["jpg", "jpeg", "png"],
+        accept_multiple_files=True
+    )
+    
+    if uploaded_new_photos:
+    
+        for file in uploaded_new_photos:
+    
+            beschrijving = st.text_input(
+                f"Beschrijving - {file.name}",
+                key=f"new_desc_{file.name}"
             )
+    
+            soortgroep = st.text_input(
+                f"Soortgroep - {file.name}",
+                key=f"new_species_{file.name}"
+            )
+    
+            new_photos.append({
+                "file": file,
+                "beschrijving": beschrijving,
+                "soortgroep": soortgroep
+            })
 
     # ==================================================
     # GEOJSON
@@ -303,6 +378,118 @@ def edit_quickscan_page():
         use_container_width=True,
         type="primary"
     ):
+
+        import uuid
+        
+        # ==========================================
+        # FOTO'S BIJWERKEN
+        # ==========================================
+        
+        for photo in photo_updates:
+        
+            try:
+        
+                if photo["delete"]:
+        
+                    supabase.storage \
+                        .from_("new_app") \
+                        .remove([photo["foto_pad"]])
+        
+                    supabase.table(
+                        "new_app_quickscan_fotos"
+                    ).delete().eq(
+                        "id",
+                        photo["id"]
+                    ).execute()
+        
+                    continue
+        
+                if photo["new_file"]:
+        
+                    supabase.storage \
+                        .from_("new_app") \
+                        .upload(
+                            photo["foto_pad"],
+                            photo["new_file"].getvalue(),
+                            file_options={
+                                "content-type":
+                                photo["new_file"].type,
+                                "x-upsert": "true"
+                            }
+                        )
+        
+                supabase.table(
+                    "new_app_quickscan_fotos"
+                ).update({
+                    "beschrijving":
+                        photo["beschrijving"],
+        
+                    "soortgroep":
+                        photo["soortgroep"]
+                }).eq(
+                    "id",
+                    photo["id"]
+                ).execute()
+        
+            except Exception as photo_error:
+        
+                st.warning(
+                    f"Foto update mislukt: {photo_error}"
+                )
+        
+        # ==========================================
+        # NIEUWE FOTO'S OPSLAAN
+        # ==========================================
+        
+        for photo in new_photos:
+        
+            try:
+        
+                extension = (
+                    photo["file"]
+                    .name
+                    .split(".")[-1]
+                )
+        
+                storage_path = (
+                    f"quickscan/photos/"
+                    f"{project_id}/"
+                    f"{uuid.uuid4()}.{extension}"
+                )
+        
+                supabase.storage \
+                    .from_("new_app") \
+                    .upload(
+                        storage_path,
+                        photo["file"].getvalue(),
+                        file_options={
+                            "content-type":
+                            photo["file"].type
+                        }
+                    )
+        
+                supabase.table(
+                    "new_app_quickscan_fotos"
+                ).insert({
+                    "quickscan_id":
+                        project_id,
+        
+                    "foto_pad":
+                        storage_path,
+        
+                    "beschrijving":
+                        photo["beschrijving"],
+        
+                    "soortgroep":
+                        photo["soortgroep"]
+                }).execute()
+        
+            except Exception as photo_error:
+        
+                st.warning(
+                    f"Nieuwe foto opslaan mislukt: {photo_error}"
+                )
+
 
         try:
 
