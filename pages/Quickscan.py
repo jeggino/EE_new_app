@@ -60,37 +60,20 @@ if check_password():
     #     }
     # )
 
-    col1, col2 = st.columns(2)
+    menu_options = {
+        "➕ Nieuwe Quickscan": "new",
+        "🌳 Veldbezoek": "field",
+        "✏️ Quickscan Bewerken": "edit",
+        "👁️ Quickscan Bekijken": "view"
+    }
     
-    with col1:
+    selected = st.segmented_control(
+        "Kies een onderdeel",
+        list(menu_options.keys()),
+        default="➕ Nieuwe Quickscan"
+    )
     
-        if st.button(
-            "➕\nNieuwe Quickscan",
-            use_container_width=True
-        ):
-            st.session_state.menu = "Nieuwe Quickscan"
-    
-        if st.button(
-            "✏️\nQuickscan Bewerken",
-            use_container_width=True
-        ):
-            st.session_state.menu = "Quickscan Bewerken"
-    
-    with col2:
-    
-        if st.button(
-            "🌳\nVeldbezoek",
-            use_container_width=True
-        ):
-            st.session_state.menu = "Veldbezoek uitvoeren"
-    
-        if st.button(
-            "👁️\nQuickscan Bekijken",
-            use_container_width=True
-        ):
-            st.session_state.menu = "Quickscan bekijken"
-    
-    menu = st.session_state.get("menu", "nieuw")    
+    menu = menu_options[selected]    
 
     
     if menu == "Nieuwe Quickscan":
