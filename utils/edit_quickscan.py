@@ -285,7 +285,7 @@ def edit_quickscan_page():
                     "naam": naam,
                     "opmerking": opmerking,
                     "opdrachtgever_naam": opdrachtgever_naam,
-                    "opdrachtgever_telefoon": opdrachtgever_tel,
+                    "opdrachtgever_telefoon": opdrachtgever_telefoon,
                     "opdrachtgever_email": opdrachtgever_email,
                     "datum": datum,
                     "veldwerker": veldwerker,
