@@ -27,6 +27,8 @@ from utils.dialogs import money_dialog
 import base64
 from branca.element import Element
 
+from utils.edit_quickscan import edit_quickscan_page
+
 
 
 
@@ -72,7 +74,7 @@ if check_password():
             "✏️\nQuickscan Bewerken",
             use_container_width=True
         ):
-            st.session_state.menu = "Veldbezoek uitvoeren"
+            st.session_state.menu = "Quickscan Bewerken"
     
     with col2:
     
@@ -2016,7 +2018,8 @@ if check_password():
 
 
             
-
+    if menu == "Quickscan Bewerken":
+        edit_quickscan_page()
 
 
     # # with tab_edit:
