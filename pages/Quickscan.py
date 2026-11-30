@@ -48,17 +48,6 @@ if check_password():
     if col2.button("⬅️ Terug naar menu"):
         st.switch_page("Home.py")
 
-    # menu = st.pills(
-    #     "Kies een onderdeel",
-    #     default="Nieuwe Quickscan",
-    #     selection_mode="single",
-    #     options={
-    #         "Nieuwe Quickscan": ":material/add_circle:",
-    #         "Veldbezoek uitvoeren": ":material/forest:",
-    #         "Quickscan bewerken": ":material/edit:",
-    #         "Quickscan bekijken": ":material/visibility:"
-    #     }
-    # )
 
     menu_options = {
         "➕ Nieuwe Quickscan": "Nieuwe Quickscan",
@@ -404,7 +393,7 @@ if check_password():
     from datetime import datetime
     from zoneinfo import ZoneInfo
     
-    if menu == "Veldbezoek uitvoeren":
+    if menu == "Veldbezoek":
     
         # st.title("Veldbezoek",text_alignment="center",divider="blue")
 
@@ -838,7 +827,7 @@ if check_password():
                     f"Fout bij opslaan: {e}"
                 )
 
-    if menu == "Quickscan bekijken":
+    if menu == "Quickscan Bekijken":
     
 
         st.markdown(
