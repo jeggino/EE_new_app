@@ -1,5 +1,4 @@
 import json
-
 import streamlit as st
 
 from utils.supabase_client import supabase
@@ -16,12 +15,12 @@ def edit_quickscan_page():
 
         <hr style="border:2px solid #0078D4;">
         """,
-        unsafe_allow_html=True,
+        unsafe_allow_html=True
     )
 
-    # ==============================================
-    # STATUS SELECTIE
-    # ==============================================
+    # ==================================================
+    # STATUS
+    # ==================================================
 
     selected_status = st.selectbox(
         "Status",
@@ -31,22 +30,20 @@ def edit_quickscan_page():
         ]
     )
 
-    # ==============================================
-    # PROJECTEN OPHALEN
-    # ==============================================
+    # ==================================================
+    # PROJECTEN
+    # ==================================================
 
     try:
 
-        resp = (
+        projects = (
             supabase
             .table("new_app_quickscan")
             .select("*")
             .eq("status", selected_status)
             .order("naam")
             .execute()
-        )
-
-        projects = resp.data
+        ).data
 
     except Exception as e:
 
@@ -58,14 +55,13 @@ def edit_quickscan_page():
     if not projects:
 
         st.info(
-            f"Geen projecten gevonden met status '{selected_status}'."
+            "Geen projecten gevonden."
         )
-
         return
 
-    # ==============================================
-    # PROJECT SELECTIE
-    # ==============================================
+    # ==================================================
+    # PROJECT KIEZEN
+    # ==================================================
 
     selected_project_name = st.selectbox(
         "Project",
@@ -81,131 +77,188 @@ def edit_quickscan_page():
 
     st.divider()
 
-    # ==============================================
+    # ==================================================
     # PROJECTGEGEVENS
-    # ==============================================
-    
+    # ==================================================
+
     st.subheader("Projectgegevens")
-    
+
     naam = st.text_input(
         "Projectnaam",
         value=project.get("naam") or ""
     )
-    
+
     opmerking = st.text_area(
         "Beschrijving",
         value=project.get("opmerking") or ""
     )
-    
-    status_options = [
-        "created",
-        "completed"
-    ]
-    
-    current_status = project.get("status") or "created"
-    
-    if current_status not in status_options:
-        current_status = "created"
-    
-    st.write("PROJECT STATUS:")
-    st.write(project.get("status"))
-    st.write(type(project.get("status")))
-    
-    # status = st.selectbox(
-    #     "Status",
-    #     ["created", "completed"],
-    #     index=1 if str(project.get("status")).lower() == "completed" else 0
-    # )
-    
-    status = project.get("status") or "created"
 
-    
-    st.divider()
-    
-    # ==============================================
-    # OPDRACHTGEVER
-    # ==============================================
-    
-    st.subheader("Opdrachtgever")
-    
     opdrachtgever_naam = st.text_input(
         "Naam opdrachtgever",
         value=project.get("opdrachtgever_naam") or ""
     )
-    
+
     opdrachtgever_telefoon = st.text_input(
         "Telefoonnummer",
         value=project.get("opdrachtgever_telefoon") or ""
     )
-    
+
     opdrachtgever_email = st.text_input(
         "E-mail",
         value=project.get("opdrachtgever_email") or ""
     )
-    
-    st.divider()
-    
-    # ==============================================
-    # VELDGEGEVENS
-    # ==============================================
-    
-    st.subheader("Veldgegevens")
-    
-    datum = st.text_input(
-        "Datum",
-        value=str(project.get("datum") or "")
-    )
-    
-    veldwerker = st.text_input(
-        "Veldwerker",
-        value=project.get("veldwerker") or ""
-    )
-    
-    starttijd = st.text_input(
-        "Starttijd",
-        value=project.get("starttijd") or ""
-    )
-    
-    eindtijd = st.text_input(
-        "Eindtijd",
-        value=project.get("eindtijd") or ""
-    )
-    
-    temperatuur = st.number_input(
-        "Temperatuur (°C)",
-        value=float(project.get("temperatuur") or 0),
-        step=0.1
-    )
-    
-    windsnelheid = st.text_input(
-        "Windsnelheid",
-        value=project.get("windsnelheid") or ""
-    )
-    
-    regen = st.text_input(
-        "Regen",
-        value=project.get("regen") or ""
-    )
-    
-    st.divider()
-    
-    # ==============================================
-    # EINDOPMERKING
-    # ==============================================
-    
-    st.subheader("Eindopmerking")
-    
-    eindopmerking = st.text_area(
-        "",
-        value=project.get("eindopmerking") or "",
-        height=200
-    )
-    
-    st.divider()
 
-    # ==============================================
-    # GEOJSON LADEN
-    # ==============================================
+    # ==================================================
+    # CREATED PROJECT
+    # ==================================================
+
+    if selected_status == "created":
+
+        datum = None
+        veldwerker = None
+        starttijd = None
+        eindtijd = None
+        temperatuur = None
+        windsnelheid = None
+        regen = None
+        eindopmerking = None
+
+    # ==================================================
+    # COMPLETED PROJECT
+    # ==================================================
+
+    else:
+
+        st.divider()
+
+        st.subheader("Veldgegevens")
+
+        datum = st.text_input(
+            "Datum",
+            value=str(
+                project.get("datum") or ""
+            )
+        )
+
+        veldwerker = st.text_input(
+            "Veldwerker",
+            value=project.get("veldwerker") or ""
+        )
+
+        starttijd = st.text_input(
+            "Starttijd",
+            value=project.get("starttijd") or ""
+        )
+
+        eindtijd = st.text_input(
+            "Eindtijd",
+            value=project.get("eindtijd") or ""
+        )
+
+        temperatuur = st.number_input(
+            "Temperatuur (°C)",
+            value=float(
+                project.get("temperatuur") or 0
+            ),
+            step=0.1
+        )
+
+        windsnelheid = st.text_input(
+            "Windsnelheid",
+            value=project.get("windsnelheid") or ""
+        )
+
+        regen = st.text_input(
+            "Regen",
+            value=project.get("regen") or ""
+        )
+
+        st.divider()
+
+        st.subheader("Eindopmerking")
+
+        eindopmerking = st.text_area(
+            "",
+            value=project.get("eindopmerking") or "",
+            height=200
+        )
+
+        # ================================================
+        # FOTO'S
+        # ================================================
+
+        st.divider()
+
+        st.subheader("Foto's")
+
+        try:
+
+            fotos = (
+                supabase
+                .table("new_app_quickscan_fotos")
+                .select("*")
+                .eq(
+                    "quickscan_id",
+                    project_id
+                )
+                .order(
+                    "aangemaakt_op"
+                )
+                .execute()
+            )
+
+            if not fotos.data:
+
+                st.info(
+                    "Geen foto's gevonden."
+                )
+
+            else:
+
+                for foto in fotos.data:
+
+                    try:
+
+                        image_bytes = (
+                            supabase.storage
+                            .from_("new_app")
+                            .download(
+                                foto["foto_pad"]
+                            )
+                        )
+
+                        st.image(
+                            image_bytes,
+                            use_container_width=True
+                        )
+
+                        st.write(
+                            f"**Beschrijving:** {foto.get('beschrijving') or '-'}"
+                        )
+
+                        st.write(
+                            f"**Soortgroep:** {foto.get('soortgroep') or '-'}"
+                        )
+
+                        st.divider()
+
+                    except Exception as foto_error:
+
+                        st.warning(
+                            f"Foto kon niet worden geladen: {foto_error}"
+                        )
+
+        except Exception as e:
+
+            st.warning(
+                f"Foto's konden niet worden opgehaald: {e}"
+            )
+
+    # ==================================================
+    # GEOJSON
+    # ==================================================
+
+    st.divider()
 
     try:
 
@@ -230,12 +283,7 @@ def edit_quickscan_page():
         st.error(
             f"GeoJSON laden mislukt: {e}"
         )
-
         return
-
-    # ==============================================
-    # GEOMETRIE TONEN / BEWERKEN
-    # ==============================================
 
     st.subheader("Projectgebied")
 
@@ -244,11 +292,11 @@ def edit_quickscan_page():
         key=f"edit_map_{project_id}"
     )
 
-    st.divider()
+    # ==================================================
+    # OPSLAAN
+    # ==================================================
 
-    # ==============================================
-    # GEOMETRIE OPSLAAN
-    # ==============================================
+    st.divider()
 
     if st.button(
         "💾 Alles opslaan",
@@ -264,6 +312,8 @@ def edit_quickscan_page():
                 else current_geojson
             )
 
+            # geometry opslaan
+
             supabase.storage \
                 .from_("new_app") \
                 .upload(
@@ -278,15 +328,26 @@ def edit_quickscan_page():
                     }
                 )
 
-            supabase.table(
-                "new_app_quickscan"
-            ).update(
-                {
-                    "naam": naam,
-                    "opmerking": opmerking,
-                    "opdrachtgever_naam": opdrachtgever_naam,
-                    "opdrachtgever_telefoon": opdrachtgever_telefoon,
-                    "opdrachtgever_email": opdrachtgever_email,
+            update_data = {
+
+                "naam": naam,
+                "opmerking": opmerking,
+
+                "opdrachtgever_naam":
+                    opdrachtgever_naam,
+
+                "opdrachtgever_telefoon":
+                    opdrachtgever_telefoon,
+
+                "opdrachtgever_email":
+                    opdrachtgever_email
+
+            }
+
+            if selected_status == "completed":
+
+                update_data.update({
+
                     "datum": datum,
                     "veldwerker": veldwerker,
                     "starttijd": starttijd,
@@ -294,18 +355,21 @@ def edit_quickscan_page():
                     "temperatuur": temperatuur,
                     "windsnelheid": windsnelheid,
                     "regen": regen,
-                    "status": status,
                     "eindopmerking": eindopmerking
-                }
-            ).eq(
-                "id",
-                project_id
-            ).execute()
 
-            st.success(
-                "✅ Project bijgewerkt."
+                })
+
+            (
+                supabase
+                .table("new_app_quickscan")
+                .update(update_data)
+                .eq("id", project_id)
+                .execute()
             )
 
+            st.success(
+                "✅ Project succesvol bijgewerkt."
+            )
 
         except Exception as e:
 
