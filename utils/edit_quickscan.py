@@ -82,161 +82,118 @@ def edit_quickscan_page():
     st.divider()
 
     # ==============================================
-    # BASISGEGEVENS BEWERKEN
+    # PROJECTGEGEVENS
     # ==============================================
     
     st.subheader("Projectgegevens")
     
     naam = st.text_input(
         "Projectnaam",
-        value=project.get("naam", "")
+        value=project.get("naam") or ""
     )
     
     opmerking = st.text_area(
         "Beschrijving",
-        value=project.get("opmerking", "")
+        value=project.get("opmerking") or ""
     )
+    
+    status_options = [
+        "created",
+        "completed"
+    ]
+    
+    current_status = project.get("status") or "created"
+    
+    if current_status not in status_options:
+        current_status = "created"
     
     status = st.selectbox(
         "Status",
-        [
-            "created",
-            "completed"
-        ],
-        index=(
-            ["created", "completed"].index(
-                project.get("status", "created")
-            )
-        )
+        status_options,
+        index=status_options.index(current_status)
     )
-
+    
+    st.divider()
+    
+    # ==============================================
+    # OPDRACHTGEVER
+    # ==============================================
+    
     st.subheader("Opdrachtgever")
     
     opdrachtgever_naam = st.text_input(
         "Naam opdrachtgever",
-        value=project.get(
-            "opdrachtgever_naam",
-            ""
-        )
+        value=project.get("opdrachtgever_naam") or ""
     )
     
-    opdrachtgever_tel = st.text_input(
+    opdrachtgever_telefoon = st.text_input(
         "Telefoonnummer",
-        value=project.get(
-            "opdrachtgever_telefoon",
-            ""
-        )
+        value=project.get("opdrachtgever_telefoon") or ""
     )
     
     opdrachtgever_email = st.text_input(
         "E-mail",
-        value=project.get(
-            "opdrachtgever_email",
-            ""
-        )
+        value=project.get("opdrachtgever_email") or ""
     )
-
-    st.subheader("Veldbezoek")
+    
+    st.divider()
+    
+    # ==============================================
+    # VELDGEGEVENS
+    # ==============================================
+    
+    st.subheader("Veldgegevens")
     
     datum = st.text_input(
         "Datum",
-        value=str(
-            project.get(
-                "datum",
-                ""
-            ) or ""
-        )
+        value=str(project.get("datum") or "")
     )
     
     veldwerker = st.text_input(
         "Veldwerker",
-        value=project.get(
-            "veldwerker",
-            ""
-        )
+        value=project.get("veldwerker") or ""
     )
     
     starttijd = st.text_input(
         "Starttijd",
-        value=project.get(
-            "starttijd",
-            ""
-        )
+        value=project.get("starttijd") or ""
     )
     
     eindtijd = st.text_input(
         "Eindtijd",
-        value=project.get(
-            "eindtijd",
-            ""
-        )
+        value=project.get("eindtijd") or ""
     )
     
     temperatuur = st.number_input(
-        "Temperatuur",
-        value=float(
-            project.get(
-                "temperatuur",
-                0
-            ) or 0
-        )
+        "Temperatuur (°C)",
+        value=float(project.get("temperatuur") or 0),
+        step=0.1
     )
     
     windsnelheid = st.text_input(
         "Windsnelheid",
-        value=project.get(
-            "windsnelheid",
-            ""
-        )
+        value=project.get("windsnelheid") or ""
     )
     
     regen = st.text_input(
         "Regen",
-        value=project.get(
-            "regen",
-            ""
-        )
+        value=project.get("regen") or ""
     )
-
+    
+    st.divider()
+    
+    # ==============================================
+    # EINDOPMERKING
+    # ==============================================
+    
     st.subheader("Eindopmerking")
     
     eindopmerking = st.text_area(
-        "Eindopmerking",
-        value=project.get(
-            "eindopmerking",
-            ""
-        )
+        "",
+        value=project.get("eindopmerking") or "",
+        height=200
     )
-
-
-    # ==============================================
-    # PROJECT INFO
-    # ==============================================
-
-    st.subheader(project["naam"])
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-
-        st.write(
-            f"**Status:** {project.get('status', '-')}"
-        )
-
-        st.write(
-            f"**Aangemaakt:** {project.get('created_at', '-')}"
-        )
-
-    with col2:
-
-        st.write(
-            f"**Veldwerker:** {project.get('veldwerker', '-')}"
-        )
-
-        st.write(
-            f"**Datum:** {project.get('datum', '-')}"
-        )
-
+    
     st.divider()
 
     # ==============================================
