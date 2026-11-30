@@ -171,24 +171,43 @@ def edit_quickscan_page():
             step=0.1
         )
 
-        windsnelheid = st.text_input(
-            "Windsnelheid",
-            value=project.get("windsnelheid") or ""
-        )
-
-        regen_opties = [
-            "Nee",
-            "Lichte regen",
-            "Matige regen",
-            "Zware regen"
+        windsnelheid_opties = [
+            "0 - Stil",
+            "1 - Zwak",
+            "2 - Matig",
+            "3 - Vrij krachtig",
+            "4 - Sterk",
+            "5 - Storm"
         ]
+        
+        regen_opties = [
+            "Geen",
+            "Licht",
+            "Matig",
+            "Hevig"
+        ]
+        
+        # Safe values from database
+        windsnelheid_value = project.get("windsnelheid")
+        regen_value = project.get("regen")
+        
+        # Fallbacks for old/missing data
+        if windsnelheid_value not in windsnelheid_opties:
+            windsnelheid_value = windsnelheid_opties[0]
+        
+        if regen_value not in regen_opties:
+            regen_value = regen_opties[0]
+        
+        windsnelheid = st.selectbox(
+            "Windsnelheid",
+            windsnelheid_opties,
+            index=windsnelheid_opties.index(windsnelheid_value)
+        )
         
         regen = st.selectbox(
             "Regen",
             regen_opties,
-            index=regen_opties.index(
-                project.get("regen", "Nee")
-            )
+            index=regen_opties.index(regen_value)
         )
 
         st.divider()
