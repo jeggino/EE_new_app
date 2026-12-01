@@ -779,6 +779,9 @@ def edit_quickscan_page():
                     if edited_geojson
                     else current_geojson
                 )
+
+                st.write(type(geojson_to_save))
+                st.json(geojson_to_save)
                 
                 natura_result = (
                     voer_gis_analyse_natura2000_edit(
