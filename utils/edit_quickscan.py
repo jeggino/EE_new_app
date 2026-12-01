@@ -3,6 +3,8 @@ import streamlit as st
 
 from utils.supabase_client import supabase
 from utils.geometry_tools import draw_geometry_with_existing
+from utils.species_groups import SPECIES_GROUPS
+
 
 
 def edit_quickscan_page():
