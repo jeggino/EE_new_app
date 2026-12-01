@@ -746,7 +746,9 @@ def edit_quickscan_page():
                 "✅ Project succesvol bijgewerkt."
             )
 
-            st.session_state["show_recalculate"] = project_id
+            if geometry_changed:
+                st.session_state["needs_recalculation"] = True
+
 
 
 
