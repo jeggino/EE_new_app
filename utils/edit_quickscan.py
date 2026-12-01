@@ -433,7 +433,6 @@ def edit_quickscan_page():
                             key=f"beschrijving_{foto['id']}"
                         )
                     
-                        import json
                     
                         saved_species = foto.get("soortgroep")
                     
