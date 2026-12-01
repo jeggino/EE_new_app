@@ -329,7 +329,7 @@ def voer_gis_analyse_natura2000_edit(
 ):
 
     qs_gdf = gpd.GeoDataFrame.from_features(
-        geojson["features"],
+        [geojson],
         crs=WGS
     )
 
