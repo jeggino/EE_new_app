@@ -431,7 +431,7 @@ def voer_gis_analyse_nnn_edit(
         [lat, lon],
         popup="Centroid Quickscan",
         icon=folium.Icon(color="blue", icon="home", prefix="fa")
-    ).add_to(m
+    ).add_to(m)
 
     layer_nnn.add_to(m)
     layer_buffers.add_to(m)
