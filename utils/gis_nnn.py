@@ -277,7 +277,7 @@ def voer_gis_analyse_nnn_edit(
 ):
 
     qs_gdf = gpd.GeoDataFrame.from_features(
-        geojson["features"],
+        [geojson],
         crs=WGS
     )
 
