@@ -118,6 +118,28 @@ def edit_quickscan_page():
     )
 
     # ==================================================
+    # NATURA and NNN recalculation
+    # ==================================================
+
+    geometry_changed = (
+        edited_geojson is not None
+        and edited_geojson != current_geojson
+    )
+
+    recalculate_gis = False
+    
+    if geometry_changed:
+    
+        st.warning(
+            "De geometrie is aangepast. Natura2000 en NNN zijn mogelijk niet meer actueel."
+        )
+    
+        recalculate_gis = st.button(
+            "🔄 Natura2000 en NNN opnieuw berekenen",
+            use_container_width=True
+        )
+
+    # ==================================================
     # PROJECTGEGEVENS
     # ==================================================
 
@@ -674,6 +696,101 @@ def edit_quickscan_page():
                         "x-upsert": "true"
                     }
                 )
+
+            if geometry_changed and recalculate_gis:
+            
+                with st.spinner(
+                    "Natura2000 en NNN opnieuw berekenen..."
+                ):
+            
+                    qs = {
+                        **project,
+                        "id": project_id,
+                        "geometry": geojson_to_save
+                    }
+            
+                    # --------------------------------------
+                    # NATURA2000
+                    # --------------------------------------
+            
+                    natura_result = (
+                        voer_gis_analyse_natura2000(qs)
+                    )
+            
+                    natura_html = natura_result["html"]
+                    natura_table = natura_result["table"]
+            
+                    natura_html_path = (
+                        f"quickscan/html/"
+                        f"{project_id}_natura2000.html"
+                    )
+            
+                    supabase.storage \
+                        .from_("new_app") \
+                        .upload(
+                            natura_html_path,
+                            natura_html.encode("utf-8"),
+                            file_options={
+                                "content-type": "text/html",
+                                "x-upsert": "true"
+                            }
+                        )
+            
+                    # --------------------------------------
+                    # NNN
+                    # --------------------------------------
+            
+                    nnn_result = (
+                        voer_gis_analyse_nnn(qs)
+                    )
+            
+                    nnn_html = nnn_result["html"]
+                    nnn_table = nnn_result["table"]
+            
+                    nnn_html_path = (
+                        f"quickscan/html/"
+                        f"{project_id}_nnn.html"
+                    )
+            
+                    supabase.storage \
+                        .from_("new_app") \
+                        .upload(
+                            nnn_html_path,
+                            nnn_html.encode("utf-8"),
+                            file_options={
+                                "content-type": "text/html",
+                                "x-upsert": "true"
+                            }
+                        )
+            
+                    supabase.table(
+                        "new_app_quickscan"
+                    ).update({
+            
+                        "nnn_html_path":
+                            nnn_html_path,
+            
+                        "natura2000_html_path":
+                            natura_html_path,
+            
+                        "nnn_data":
+                            nnn_table.to_dict(
+                                orient="records"
+                            ),
+            
+                        "natura2000_data":
+                            natura_table.to_dict(
+                                orient="records"
+                            )
+            
+                    }).eq(
+                        "id",
+                        project_id
+                    ).execute()
+            
+                    st.success(
+                        "✅ Natura2000 en NNN opnieuw berekend."
+                    )
 
             update_data = {
 
