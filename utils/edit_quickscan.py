@@ -758,7 +758,10 @@ def edit_quickscan_page():
             st.error(
                 f"Opslaan mislukt: {e}"
             )
-    if st.session_state.get("show_recalculate") == project_id:
+    if st.session_state.get(
+        "needs_recalculation",
+        False
+    ):
         st.info(
             "Klik nu op '🔄 Natura2000 en NNN opnieuw berekenen' om de analyses met de nieuwe geometrie uit te voeren."
         )
