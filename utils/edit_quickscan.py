@@ -5,6 +5,15 @@ from utils.supabase_client import supabase
 from utils.geometry_tools import draw_geometry_with_existing
 from utils.species_groups import SPECIES_GROUPS
 
+from utils.gis_natura2000 import (
+    voer_gis_analyse_natura2000
+)
+
+from utils.gis_nnn import (
+    voer_gis_analyse_nnn
+)
+
+
 
 
 def edit_quickscan_page():
