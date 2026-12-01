@@ -755,8 +755,6 @@ def edit_quickscan_page():
                 with st.spinner(
                     "Natura2000 en NNN opnieuw berekenen..."
                 ):
-                    import time
-                    time.sleep(3)
             
                     qs = {
                         **project,
