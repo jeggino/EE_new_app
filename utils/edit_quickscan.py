@@ -438,7 +438,7 @@ def edit_quickscan_page():
                         if isinstance(saved_species, str):
                             saved_species = [saved_species]
                         
-                        import json
+                        # import json
                         
                         saved_species = foto.get("soortgroep")
                         
