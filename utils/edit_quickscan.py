@@ -78,6 +78,44 @@ def edit_quickscan_page():
     st.divider()
 
     # ==================================================
+    # GEOJSON
+    # ==================================================
+
+    st.divider()
+
+    try:
+
+        geometry_path = (
+            f"quickscan/geometries/{project_id}.geojson"
+        )
+
+        geometry_bytes = (
+            supabase.storage
+            .from_("new_app")
+            .download(
+                geometry_path
+            )
+        )
+
+        current_geojson = json.loads(
+            geometry_bytes.decode("utf-8")
+        )
+
+    except Exception as e:
+
+        st.error(
+            f"GeoJSON laden mislukt: {e}"
+        )
+        return
+
+    st.subheader("Projectgebied")
+
+    edited_geojson = draw_geometry_with_existing(
+        current_geojson,
+        key=f"edit_map_{project_id}"
+    )
+
+    # ==================================================
     # PROJECTGEGEVENS
     # ==================================================
 
@@ -348,43 +386,7 @@ def edit_quickscan_page():
                 "soortgroep": soortgroep
             })
 
-    # ==================================================
-    # GEOJSON
-    # ==================================================
 
-    st.divider()
-
-    try:
-
-        geometry_path = (
-            f"quickscan/geometries/{project_id}.geojson"
-        )
-
-        geometry_bytes = (
-            supabase.storage
-            .from_("new_app")
-            .download(
-                geometry_path
-            )
-        )
-
-        current_geojson = json.loads(
-            geometry_bytes.decode("utf-8")
-        )
-
-    except Exception as e:
-
-        st.error(
-            f"GeoJSON laden mislukt: {e}"
-        )
-        return
-
-    st.subheader("Projectgebied")
-
-    edited_geojson = draw_geometry_with_existing(
-        current_geojson,
-        key=f"edit_map_{project_id}"
-    )
 
     # ==================================================
     # OPSLAAN
