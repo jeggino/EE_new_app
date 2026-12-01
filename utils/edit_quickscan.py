@@ -134,9 +134,9 @@ def edit_quickscan_page():
             "De geometrie is aangepast. Natura2000 en NNN zijn mogelijk niet meer actueel."
         )
     
-        recalculate_gis = st.button(
-            "🔄 Natura2000 en NNN opnieuw berekenen",
-            use_container_width=True
+        recalculate_gis = st.checkbox(
+            "Natura2000 en NNN opnieuw berekenen na opslaan",
+            value=True
         )
 
     # ==================================================
