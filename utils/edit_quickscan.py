@@ -442,32 +442,32 @@ def edit_quickscan_page():
                         
                         saved_species = foto.get("soortgroep")
                         
-                        # Convert database value to a Python list
-                        if not saved_species:
-                            saved_species = []
+                        # # Convert database value to a Python list
+                        # if not saved_species:
+                        #     saved_species = []
                         
-                        elif isinstance(saved_species, str):
+                        # elif isinstance(saved_species, str):
                         
-                            try:
-                                saved_species = json.loads(saved_species)
+                        #     try:
+                        #         saved_species = json.loads(saved_species)
                         
-                            except Exception:
-                                saved_species = [saved_species]
+                        #     except Exception:
+                        #         saved_species = [saved_species]
                         
-                        # Ensure we always have a list
-                        if not isinstance(saved_species, list):
-                            saved_species = []
+                        # # Ensure we always have a list
+                        # if not isinstance(saved_species, list):
+                        #     saved_species = []
                         
-                        # Add missing saved species to the available options
-                        for species in saved_species:
+                        # # Add missing saved species to the available options
+                        # for species in saved_species:
                         
-                            if species not in beschikbare_soortgroepen:
-                                beschikbare_soortgroepen.append(species)
+                        #     if species not in beschikbare_soortgroepen:
+                        #         beschikbare_soortgroepen.append(species)
                         
-                        # Remove duplicates and sort
-                        beschikbare_soortgroepen = sorted(
-                            list(set(beschikbare_soortgroepen))
-                        )
+                        # # Remove duplicates and sort
+                        # beschikbare_soortgroepen = sorted(
+                        #     list(set(beschikbare_soortgroepen))
+                        # )
                         
                         soortgroep = st.multiselect(
                             "Soorten",
