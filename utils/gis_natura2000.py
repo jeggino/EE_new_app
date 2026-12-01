@@ -371,12 +371,99 @@ def voer_gis_analyse_natura2000_edit(
         buffer_n2000
     )
 
+    # Build map
     m = folium.Map(
         location=[lat, lon],
         zoom_start=11,
         control_scale=True,
-        zoom_control=False
+        zoom_control=False,
+        tiles="https://api.mapbox.com/styles/v1/jeggino/cmhdim6mj005g01s618ln55m2/tiles/256/{z}/{x}/{y}@2x?access_token=pk.eyJ1IjoiamVnZ2lubyIsImEiOiJjbHdscmRkZHAxMTl1MmlyeTJpb3Z2eHdzIn0.N9TRN7xxTikk235dVs1YeQ",
+        attr="Mapbox"
     )
+
+    # Legend
+    legend_html = """
+    <div style="
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        width: 180px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid #444;
+        border-radius: 6px;
+        padding: 8px;
+        z-index: 9999;
+        font-size: 12px;
+        color: black;
+    ">
+    
+    <b>Natura 2000 gebieden</b><br><br>
+    
+    <i class="fa fa-home" style="color: blue;"></i> Locatie<br><br>
+    
+    <!-- Buffer circle -->
+    <span style="
+        display:inline-block;
+        width:12px;
+        height:12px;
+        background:red;
+        border-radius:50%;
+    "></span> Buffer 3 km<br><br>
+    
+    <!-- Polygon squares -->
+    <span style="
+        display:inline-block;
+        width:12px;
+        height:12px;
+        background:red;
+    "></span> HR<br>
+    
+    <span style="
+        display:inline-block;
+        width:12px;
+        height:12px;
+        background:purple;
+    "></span> VR<br>
+    
+    <span style="
+        display:inline-block;
+        width:12px;
+        height:12px;
+        background:orange;
+    "></span> VR+HR<br>
+    
+    <span style="
+        display:inline-block;
+        width:12px;
+        height:12px;
+        background:darkred;
+    "></span> HR groeve<br>
+    
+    </div>
+    """
+
+    m.get_root().html.add_child(folium.Element(legend_html))
+
+    # Logo
+    logo_path = "utils/pictures/pngwing.com.png"
+    with open(logo_path, "rb") as f:
+        encoded = base64.b64encode(f.read()).decode()
+
+    logo_html = f"""
+    <div id="map-logo" style="
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        z-index: 999999;
+        background: rgba(255,255,255,0.7);
+        padding: 6px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    ">
+        <img src="data:image/jpeg;base64,{encoded}" style="width:55px;">
+    </div>
+    """
+    m.get_root().html.add_child(Element(logo_html))
 
     layer_n2000 = folium.FeatureGroup(
         name="Natura2000",
@@ -421,9 +508,12 @@ def voer_gis_analyse_natura2000_edit(
         }
     ).add_to(layer_buffers)
 
+
+    # Add centroid marker
     folium.Marker(
         [lat, lon],
-        popup="Centroid Quickscan"
+        popup="Centroid Quickscan",
+        icon=folium.Icon(color="blue", icon="home", prefix="fa")
     ).add_to(m)
 
     layer_n2000.add_to(m)
