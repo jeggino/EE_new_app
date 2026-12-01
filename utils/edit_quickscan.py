@@ -6,11 +6,11 @@ from utils.geometry_tools import draw_geometry_with_existing
 from utils.species_groups import SPECIES_GROUPS
 
 from utils.gis_natura2000 import (
-    voer_gis_analyse_natura2000
+    voer_gis_analyse_natura2000_edit
 )
 
 from utils.gis_nnn import (
-    voer_gis_analyse_nnn
+    voer_gis_analyse_nnn_edit
 )
 
 
@@ -774,20 +774,16 @@ def edit_quickscan_page():
                 "Natura2000 en NNN opnieuw berekenen..."
             ):
         
-                qs = {
-                    **project,
-                    "id": project_id
-                }
-        
-                # --------------------------------------
-                # NATURA2000
-                # --------------------------------------
-    
-                import time
-                time.sleep(3)
-        
+                geojson_to_save = (
+                    edited_geojson
+                    if edited_geojson
+                    else current_geojson
+                )
+                
                 natura_result = (
-                    voer_gis_analyse_natura2000(qs)
+                    voer_gis_analyse_natura2000_edit(
+                        geojson_to_save
+                    )
                 )
         
                 natura_html = natura_result["html"]
@@ -814,7 +810,9 @@ def edit_quickscan_page():
                 # --------------------------------------
         
                 nnn_result = (
-                    voer_gis_analyse_nnn(qs)
+                    voer_gis_analyse_nnn_edit(
+                        geojson_to_save
+                    )
                 )
         
                 nnn_html = nnn_result["html"]
