@@ -134,18 +134,11 @@ def edit_quickscan_page():
         edited_geojson is not None
         and edited_geojson != current_geojson
     )
-
-    recalculate_gis = False
     
     if geometry_changed:
     
         st.warning(
-            "De geometrie is aangepast. Natura2000 en NNN zijn mogelijk niet meer actueel."
-        )
-    
-        recalculate_gis = st.checkbox(
-            "Natura2000 en NNN opnieuw berekenen na opslaan",
-            value=True
+            "De geometrie is aangepast. Sla eerst het project op en bereken daarna Natura2000 en NNN opnieuw."
         )
 
     # ==================================================
@@ -706,11 +699,64 @@ def edit_quickscan_page():
                     }
                 )
 
-            if geometry_changed and recalculate_gis:
+
+
+            update_data = {
+
+                "naam": naam,
+                "opmerking": opmerking,
+
+                "opdrachtgever_naam":
+                    opdrachtgever_naam,
+
+                "opdrachtgever_telefoon":
+                    opdrachtgever_telefoon,
+
+                "opdrachtgever_email":
+                    opdrachtgever_email,
+
+                "soorten": soorten_results,
+
+            }
+
+            if selected_status == "completed":
+
+                update_data.update({
+
+                    "datum": datum,
+                    "veldwerker": veldwerker,
+                    "starttijd": starttijd,
+                    "eindtijd": eindtijd,
+                    "temperatuur": temperatuur,
+                    "windsnelheid": windsnelheid,
+                    "regen": regen,
+                    "eindopmerking": eindopmerking
+
+                })
+
+            (
+                supabase
+                .table("new_app_quickscan")
+                .update(update_data)
+                .eq("id", project_id)
+                .execute()
+            )
+
+            st.success(
+                "✅ Project succesvol bijgewerkt."
+            )
+
+
+            if st.button(
+                "🔄 Natura2000 en NNN opnieuw berekenen",
+                use_container_width=True
+            ):
             
                 with st.spinner(
                     "Natura2000 en NNN opnieuw berekenen..."
                 ):
+                    import time
+                    time.sleep(3)
             
                     qs = {
                         **project,
@@ -803,51 +849,6 @@ def edit_quickscan_page():
                     st.success(
                         "✅ Natura2000 en NNN opnieuw berekend."
                     )
-
-            update_data = {
-
-                "naam": naam,
-                "opmerking": opmerking,
-
-                "opdrachtgever_naam":
-                    opdrachtgever_naam,
-
-                "opdrachtgever_telefoon":
-                    opdrachtgever_telefoon,
-
-                "opdrachtgever_email":
-                    opdrachtgever_email,
-
-                "soorten": soorten_results,
-
-            }
-
-            if selected_status == "completed":
-
-                update_data.update({
-
-                    "datum": datum,
-                    "veldwerker": veldwerker,
-                    "starttijd": starttijd,
-                    "eindtijd": eindtijd,
-                    "temperatuur": temperatuur,
-                    "windsnelheid": windsnelheid,
-                    "regen": regen,
-                    "eindopmerking": eindopmerking
-
-                })
-
-            (
-                supabase
-                .table("new_app_quickscan")
-                .update(update_data)
-                .eq("id", project_id)
-                .execute()
-            )
-
-            st.success(
-                "✅ Project succesvol bijgewerkt."
-            )
 
         except Exception as e:
 
