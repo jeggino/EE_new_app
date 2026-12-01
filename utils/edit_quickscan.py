@@ -471,7 +471,7 @@ def edit_quickscan_page():
                 )
         
                 storage_path = (
-                    f"quickscan/photos/"
+                    f"quickscan/fotos/"
                     f"{project_id}/"
                     f"{uuid.uuid4()}.{extension}"
                 )
