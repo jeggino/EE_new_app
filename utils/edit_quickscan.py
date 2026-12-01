@@ -721,6 +721,9 @@ def edit_quickscan_page():
                     # --------------------------------------
                     # NATURA2000
                     # --------------------------------------
+
+                    import time
+                    time.sleep(3)
             
                     natura_result = (
                         voer_gis_analyse_natura2000(qs)
