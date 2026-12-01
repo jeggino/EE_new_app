@@ -81,7 +81,7 @@ def edit_quickscan_page():
     # GEOJSON
     # ==================================================
 
-    st.divider()
+    
 
     try:
 
@@ -119,6 +119,8 @@ def edit_quickscan_page():
     # PROJECTGEGEVENS
     # ==================================================
 
+    st.divider()
+    
     st.subheader("Projectgegevens")
 
     naam = st.text_input(
