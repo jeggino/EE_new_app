@@ -272,3 +272,103 @@ def voer_gis_analyse_nnn(qs):
     }
 
 
+def voer_gis_analyse_nnn_edit(
+    geojson
+):
+
+    qs_gdf = gpd.GeoDataFrame.from_features(
+        geojson["features"],
+        crs=WGS
+    )
+
+    centroid = qs_gdf.geometry.centroid.iloc[0]
+
+    lat = centroid.y
+    lon = centroid.x
+
+    x_rd, y_rd = transform(
+        project_to_rd,
+        Point(lon, lat)
+    ).coords[0]
+
+    nnn = load_nnn_cached()
+
+    qs_rd = qs_gdf.to_crs(RD)
+
+    project_geom = qs_rd.geometry.iloc[0]
+
+    bbox = Point(x_rd, y_rd).buffer(15000)
+
+    nnn_filtered = nnn[
+        nnn.intersects(bbox)
+    ]
+
+    results_df = (
+        analyse_nnn_intersections(
+            project_geom,
+            nnn_filtered
+        )
+    )
+
+    nnn_wgs = nnn_filtered.to_crs(WGS)
+
+    buffer_nnn = Point(x_rd, y_rd).buffer(1000)
+
+    buffer_nnn_wgs = transform(
+        project_to_wgs,
+        buffer_nnn
+    )
+
+    m = folium.Map(
+        location=[lat, lon],
+        zoom_start=11,
+        control_scale=True,
+        zoom_control=False
+    )
+
+    layer_nnn = folium.FeatureGroup(
+        name="NNN",
+        show=True
+    )
+
+    layer_buffers = folium.FeatureGroup(
+        name="Buffers",
+        show=True
+    )
+
+    for _, row in nnn_wgs.iterrows():
+
+        folium.GeoJson(
+            row.geometry.__geo_interface__,
+            style_function=lambda x: {
+                "color": "green",
+                "weight": 2,
+                "fillColor": "green",
+                "fillOpacity": 0.3
+            }
+        ).add_to(layer_nnn)
+
+    folium.GeoJson(
+        buffer_nnn_wgs,
+        style_function=lambda x: {
+            "color": "blue",
+            "weight": 2,
+            "fillOpacity": 0.1
+        }
+    ).add_to(layer_buffers)
+
+    folium.Marker(
+        [lat, lon],
+        popup="Centroid Quickscan"
+    ).add_to(m)
+
+    layer_nnn.add_to(m)
+    layer_buffers.add_to(m)
+
+    html = m.get_root().render()
+
+    return {
+        "map": m,
+        "html": html,
+        "table": results_df
+    }
