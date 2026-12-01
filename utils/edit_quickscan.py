@@ -260,6 +260,110 @@ def edit_quickscan_page():
             height=200
         )
 
+    # ==================================================
+    # SOORTGESCHIKTHEID
+    # ==================================================
+    
+    st.divider()
+    st.subheader("Soortgeschiktheid")
+    
+    saved_soorten = project.get("soorten") or {}
+    
+    soorten_results = {}
+    
+    for group, species_data in SPECIES_GROUPS.items():
+    
+        existing_value = saved_soorten.get(group)
+    
+        suitable_default = bool(existing_value)
+    
+        suitable = st.toggle(
+            f"Is het gebied geschikt voor {group}?",
+            value=suitable_default,
+            key=f"suitable_{group}"
+        )
+    
+        if not suitable:
+            soorten_results[group] = False
+            continue
+    
+        if isinstance(species_data, list):
+    
+            selected_default = (
+                existing_value
+                if isinstance(existing_value, list)
+                else []
+            )
+    
+            selected = st.multiselect(
+                f"Welke soorten binnen {group}?",
+                species_data,
+                default=selected_default,
+                key=f"species_{group}"
+            )
+    
+            soorten_results[group] = selected
+    
+        elif isinstance(species_data, dict):
+    
+            group_results = {}
+    
+            for subcat, species_list in species_data.items():
+    
+                existing_sub = {}
+    
+                if isinstance(existing_value, dict):
+                    existing_sub = existing_value.get(subcat)
+    
+                sub_suitable = st.toggle(
+                    subcat,
+                    value=bool(existing_sub),
+                    key=f"toggle_{group}_{subcat}"
+                )
+    
+                if sub_suitable:
+    
+                    selected = st.multiselect(
+                        f"Welke soorten binnen {subcat}?",
+                        species_list,
+                        default=existing_sub if isinstance(existing_sub, list) else [],
+                        key=f"species_{group}_{subcat}"
+                    )
+    
+                    group_results[subcat] = selected
+    
+                else:
+    
+                    group_results[subcat] = False
+    
+            soorten_results[group] = group_results
+            
+
+    beschikbare_soortgroepen = []
+    
+    for group, value in soorten_results.items():
+    
+        if value is True:
+    
+            beschikbare_soortgroepen.append(group)
+    
+        elif isinstance(value, list):
+    
+            beschikbare_soortgroepen.extend(value)
+    
+        elif isinstance(value, dict):
+    
+            for subvalue in value.values():
+    
+                if isinstance(subvalue, list):
+    
+                    beschikbare_soortgroepen.extend(subvalue)
+    
+    # remove duplicates
+    beschikbare_soortgroepen = sorted(
+        list(set(beschikbare_soortgroepen))
+    )
+    
     photo_updates = []
     new_photos = []
     
@@ -327,9 +431,15 @@ def edit_quickscan_page():
                             key=f"beschrijving_{foto['id']}"
                         )
         
-                        soortgroep = st.text_input(
-                            "Soortgroep",
-                            value=foto.get("soortgroep") or "",
+                        saved_species = foto.get("soortgroep") or []
+                        
+                        if isinstance(saved_species, str):
+                            saved_species = [saved_species]
+                        
+                        soortgroep = st.multiselect(
+                            "Soorten",
+                            beschikbare_soortgroepen,
+                            default=saved_species,
                             key=f"soortgroep_{foto['id']}"
                         )
         
@@ -381,8 +491,9 @@ def edit_quickscan_page():
                     key=f"new_desc_{file.name}"
                 )
         
-                soortgroep = st.text_input(
-                    f"Soortgroep - {file.name}",
+                soortgroep = st.multiselect(
+                    f"Soorten - {file.name}",
+                    beschikbare_soortgroepen,
                     key=f"new_species_{file.name}"
                 )
         
@@ -553,7 +664,9 @@ def edit_quickscan_page():
                     opdrachtgever_telefoon,
 
                 "opdrachtgever_email":
-                    opdrachtgever_email
+                    opdrachtgever_email,
+
+                "soorten": soorten_results,
 
             }
 
