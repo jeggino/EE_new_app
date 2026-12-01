@@ -324,3 +324,115 @@ def voer_gis_analyse_natura2000(qs):
         "table": results_df
     }
 
+def voer_gis_analyse_natura2000_edit(
+    geojson
+):
+
+    qs_gdf = gpd.GeoDataFrame.from_features(
+        geojson["features"],
+        crs=WGS
+    )
+
+    centroid = qs_gdf.geometry.centroid.iloc[0]
+
+    lat = centroid.y
+    lon = centroid.x
+
+    x_rd, y_rd = transform(
+        project_to_rd,
+        Point(lon, lat)
+    ).coords[0]
+
+    n2000 = load_n2000_cached()
+
+    qs_rd = qs_gdf.to_crs(RD)
+
+    project_geom = qs_rd.geometry.iloc[0]
+
+    bbox = Point(x_rd, y_rd).buffer(15000)
+
+    n2000_filtered = n2000[
+        n2000.intersects(bbox)
+    ]
+
+    results_df = (
+        analyse_natura2000_intersections(
+            project_geom,
+            n2000_filtered
+        )
+    )
+
+    n2000_wgs = n2000_filtered.to_crs(WGS)
+
+    buffer_n2000 = Point(x_rd, y_rd).buffer(3000)
+
+    buffer_n2000_wgs = transform(
+        project_to_wgs,
+        buffer_n2000
+    )
+
+    m = folium.Map(
+        location=[lat, lon],
+        zoom_start=11,
+        control_scale=True,
+        zoom_control=False
+    )
+
+    layer_n2000 = folium.FeatureGroup(
+        name="Natura2000",
+        show=True
+    )
+
+    layer_buffers = folium.FeatureGroup(
+        name="Buffers",
+        show=True
+    )
+
+    for _, row in n2000_wgs.iterrows():
+
+        folium.GeoJson(
+            {
+                "type": "Feature",
+                "properties": {
+                    "beschermin":
+                        row.get(
+                            "beschermin",
+                            "Unknown"
+                        )
+                },
+                "geometry":
+                    row.geometry.__geo_interface__
+            },
+            style_function=n2000_style,
+            tooltip=str(
+                row.get(
+                    "beschermin",
+                    "Unknown"
+                )
+            )
+        ).add_to(layer_n2000)
+
+    folium.GeoJson(
+        buffer_n2000_wgs,
+        style_function=lambda x: {
+            "color": "red",
+            "weight": 2,
+            "fillOpacity": 0.1
+        }
+    ).add_to(layer_buffers)
+
+    folium.Marker(
+        [lat, lon],
+        popup="Centroid Quickscan"
+    ).add_to(m)
+
+    layer_n2000.add_to(m)
+    layer_buffers.add_to(m)
+
+    html = m.get_root().render()
+
+    return {
+        "map": m,
+        "html": html,
+        "table": results_df
+    }
